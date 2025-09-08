@@ -91,8 +91,8 @@ int
 main()
 {
     using namespace bbi::term;
-    auto pi_num = pi_n<i1024>(Npi-1);
-    auto pi_den = pi_d<i1024>(Npi-1);
+    auto pi_num = pi_n<i256>(Npi-1);
+    auto pi_den = pi_d<i256>(Npi-1);
     auto f = power(i1024{10}, unsigned{log10(pi_num)+log10(pi_den)-2});
     auto d = pi_num * f / pi_den;
     std::string s{d};
@@ -107,4 +107,7 @@ Output:
 47851633293495758577879878030394929021214201883870831 / 15231647947361123271599045989184750211511930092111565 = 3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214
 ```
 
-I used a 1024 bit integer to compute the numerator, denominator and fraction.  And I know no overflow occurred because if it had, `std::terminate` would have been called. If I use `i512` instead, `std::terminate` **is** called.
+I used `i256` for the numerators and denominators computed from the continued fraction representation.  And then to compute the fraction
+I used a `i1024`.  And I know no overflow occurred because if it had, `std::terminate` would have been called.  I was able to experimentally determine that these were the smallest types I could use for each computation, as using even smaller types resulted in a call to `std::terminate`.
+
+This example demonstrates the ease with which bbi types can use built-in integral types, and the ease with which different sizes of bbi types can interoperate.  Because all implicit conversions are value-preserving, and because all overflows are caught with `terminate` (in `namespace bbi::term`), I have high confidence that this computation is free of run-time errors.
